@@ -1,16 +1,46 @@
 {
   "name": "rentley-mcp",
-  "version": "0.2.0",
-  "description": "MCP server for Rentley's Apify actors: career-site jobs (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor), website health, screenshots and company enrichment.",
+  "version": "0.3.0",
+  "description": "PDF to Markdown with OCR for scanned PDFs, tables kept as Markdown tables, plus image OCR, career-site jobs, website health, screenshots and company enrichment: an MCP server for Rentley's Apify actors.",
   "type": "module",
-  "bin": { "rentley-mcp": "index.js" },
+  "bin": {
+    "rentley-mcp": "index.js"
+  },
   "main": "index.js",
-  "files": ["index.js", "README.md", "LICENSE"],
-  "mcpName": "io.github.tallmastlabs/rentley-mcp",
-  "engines": { "node": ">=18" },
-  "scripts": { "test": "node test.js" },
-  "keywords": ["mcp", "model-context-protocol", "apify", "jobs", "greenhouse", "lever", "ashby", "job-board", "screenshot", "broken-links"],
-  "repository": { "type": "git", "url": "https://github.com/tallmastlabs/rentley-mcp" },
+  "files": [
+    "index.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "mcpName": "com.rentleyai/rentley-mcp",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node test.js"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "pdf",
+    "pdf-to-markdown",
+    "ocr",
+    "scanned-pdf",
+    "tables",
+    "rag",
+    "markdown",
+    "apify",
+    "jobs",
+    "screenshot"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tallmastlabs/rentley-mcp"
+  },
   "license": "MIT",
-  "dependencies": { "@modelcontextprotocol/sdk": "^1.32.2", "zod": "^4.0.0" }
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.0.0"
+  }
 }

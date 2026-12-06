@@ -6,7 +6,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const API = 'https://api.apify.com/v2';
 const MAX_ITEMS_RETURNED = 200;
 
@@ -35,6 +35,26 @@ const extra = z.record(z.any()).optional().describe('Any other actor input field
 
 export function buildServer() {
   const server = new McpServer({ name: 'rentley', version: VERSION });
+
+  server.tool('pdf_to_markdown',
+    'PDF to Markdown with OCR for scanned PDFs: turn PDF, scanned-PDF or image links into markdown and plain text per page, with tables kept as markdown tables (OCR for scans, no LLM). Or set outputFormat "tables" for tables only as rows/CSV. Price on Apify: $0.002 per text PDF up to 50 pages, $0.003 per OCR page.',
+    {
+      urls: z.array(z.string()).min(1).describe('Public links to PDFs or images'),
+      outputFormat: z.enum(['markdown', 'tables']).optional(),
+      pages: z.string().optional().describe('Pages to read, e.g. "1-3,7"'),
+      pdfPassword: z.string().optional(),
+      extra,
+    },
+    async (a) => result(await runActor('pdf-tables', clean({ urls: a.urls, outputFormat: a.outputFormat, pages: a.pages, pdfPassword: a.pdfPassword, ...(a.extra || {}) }))));
+
+  server.tool('image_ocr',
+    'Extract text from images (PNG, JPG, WebP, GIF, BMP, multi-page TIFF) with Tesseract OCR: plain text, markdown and lines with confidence and position. No LLM. Price on Apify: $0.0005 per image with text (blank images free).',
+    {
+      images: z.array(z.string()).min(1).describe('Public image links'),
+      languages: z.array(z.string()).optional().describe('Tesseract codes, e.g. ["eng","deu"]'),
+      extra,
+    },
+    async (a) => result(await runActor('image-ocr', clean({ images: a.images.map((url) => ({ url })), languages: a.languages, ...(a.extra || {}) }))));
 
   server.tool('jobs_feed',
     'Current job openings straight from company career pages (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor). Give companies, use allCompanies (1,272-company live index) with at least one filter, or wholeMarket with titleKeywords to search about 40,000 companies at once from a daily snapshot. Price on Apify: about $0.0015-0.002 per job returned (by Apify plan), plus $0.0005 per company board in live mode (none in wholeMarket).',
@@ -89,26 +109,6 @@ export function buildServer() {
       extra,
     },
     async (a) => result(await runActor('company-enricher', clean({ domains: a.domains, detectTechStack: a.detectTechStack, ...(a.extra || {}) }))));
-
-  server.tool('pdf_to_markdown',
-    'Turn PDF, scanned-PDF or image links into markdown and plain text per page, with tables kept as markdown tables (OCR for scans, no LLM). Or set outputFormat "tables" for tables only as rows/CSV. Price on Apify: $0.002 per text PDF up to 50 pages, $0.003 per OCR page.',
-    {
-      urls: z.array(z.string()).min(1).describe('Public links to PDFs or images'),
-      outputFormat: z.enum(['markdown', 'tables']).optional(),
-      pages: z.string().optional().describe('Pages to read, e.g. "1-3,7"'),
-      pdfPassword: z.string().optional(),
-      extra,
-    },
-    async (a) => result(await runActor('pdf-tables', clean({ urls: a.urls, outputFormat: a.outputFormat, pages: a.pages, pdfPassword: a.pdfPassword, ...(a.extra || {}) }))));
-
-  server.tool('image_ocr',
-    'Extract text from images (PNG, JPG, WebP, GIF, BMP, multi-page TIFF) with Tesseract OCR: plain text, markdown and lines with confidence and position. No LLM. Price on Apify: $0.0005 per image with text (blank images free).',
-    {
-      images: z.array(z.string()).min(1).describe('Public image links'),
-      languages: z.array(z.string()).optional().describe('Tesseract codes, e.g. ["eng","deu"]'),
-      extra,
-    },
-    async (a) => result(await runActor('image-ocr', clean({ images: a.images.map((url) => ({ url })), languages: a.languages, ...(a.extra || {}) }))));
 
   return server;
 }
