@@ -37,7 +37,7 @@ export function buildServer() {
   const server = new McpServer({ name: 'rentley', version: VERSION });
 
   server.tool('jobs_feed',
-    'Current job openings straight from company career pages (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor). Give companies, use allCompanies (1,272-company live index) with at least one filter, or wholeMarket with titleKeywords to search about 40,000 companies at once from a daily snapshot. Price on Apify: about $0.003-0.004 per job returned (by Apify plan), plus $0.0005 per company board in live mode (none in wholeMarket).',
+    'Current job openings straight from company career pages (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor). Give companies, use allCompanies (1,272-company live index) with at least one filter, or wholeMarket with titleKeywords to search about 40,000 companies at once from a daily snapshot. Price on Apify: about $0.0015-0.002 per job returned (by Apify plan), plus $0.0005 per company board in live mode (none in wholeMarket).',
     {
       companies: z.array(z.string()).optional().describe('Company names (e.g. Stripe) or platform:slug (e.g. greenhouse:stripe).'),
       allCompanies: z.boolean().optional().describe('Search the live built-in index of 1,272 companies. Needs at least one filter.'),
