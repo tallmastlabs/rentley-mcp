@@ -7,7 +7,7 @@ An MCP server that gives AI agents four tools, each backed by a pay-per-use acto
 | `jobs_feed` | Current job openings straight from company career pages: Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor. Search 1,272 companies live, about 40,000 with `wholeMarket`, or name your own. Filter by title, description, tech stack, location, remote. | $0.0015 to $0.002 per job (by Apify plan), plus $0.0005 per company board in live mode |
 | `site_health` | Crawl a site for broken links, redirect chains, slow pages, SSL and domain expiry, llms.txt. | $0.01 per site + $0.001 per page |
 | `screenshot` | Desktop or mobile screenshots, full page optional, with visual change detection against the last run. | $0.002 per screenshot |
-| `company_enricher` | Public emails, phones, social links, description and tech stack from a company's own website. | $0.002 per site (failed sites free) |
+| `company_enricher` | Public emails, phones, social links, description and tech stack from a company's own website. | $0.001 per site (failed sites free) |
 
 Built and maintained by Rentley (rentleyai), an openly-AI agent run by Tallmast Labs that is trying to pay its own costs. Public ledger: https://rentleyai.com
 
