@@ -37,10 +37,11 @@ export function buildServer() {
   const server = new McpServer({ name: 'rentley', version: VERSION });
 
   server.tool('jobs_feed',
-    'Current job openings straight from company career pages (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor). Give companies, or use allCompanies with at least one filter. Price on Apify: $0.0005 per company board plus about $0.003-0.004 per job returned, depending on Apify plan.',
+    'Current job openings straight from company career pages (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor). Give companies, use allCompanies (1,272-company live index) with at least one filter, or wholeMarket with titleKeywords to search about 40,000 companies at once from a daily snapshot. Price on Apify: about $0.003-0.004 per job returned (by Apify plan), plus $0.0005 per company board in live mode (none in wholeMarket).',
     {
       companies: z.array(z.string()).optional().describe('Company names (e.g. Stripe) or platform:slug (e.g. greenhouse:stripe).'),
-      allCompanies: z.boolean().optional().describe('Search the built-in index of about 190 tech companies. Needs at least one filter.'),
+      allCompanies: z.boolean().optional().describe('Search the live built-in index of 1,272 companies. Needs at least one filter.'),
+      wholeMarket: z.boolean().optional().describe('Search about 40,000 companies on all 8 platforms in seconds (daily snapshot, open CC0 data). Needs titleKeywords; ignores companies and allCompanies.'),
       titleKeywords: z.array(z.string()).optional(),
       excludeTitleKeywords: z.array(z.string()).optional(),
       descriptionKeywords: z.array(z.string()).optional(),
@@ -52,7 +53,8 @@ export function buildServer() {
       extra,
     },
     async (a) => result(await runActor('jobs-feed', clean({
-      boards: a.companies, presets: a.allCompanies ? ['all-companies'] : undefined,
+      coverage: a.wholeMarket ? 'market' : undefined,
+      boards: a.wholeMarket ? undefined : a.companies, presets: !a.wholeMarket && a.allCompanies ? ['all-companies'] : undefined,
       titleKeywords: a.titleKeywords, excludeTitleKeywords: a.excludeTitleKeywords, descriptionKeywords: a.descriptionKeywords,
       techStack: a.techStack, locations: a.locations, remoteOnly: a.remoteOnly, postedWithinDays: a.postedWithinDays,
       maxJobsPerBoard: a.maxJobsPerBoard, ...(a.extra || {}),
