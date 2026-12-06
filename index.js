@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Rentley MCP server: four Apify actors by Rentley (rentleyai) as MCP tools.
+// Rentley MCP server: Apify actors by Rentley (rentleyai) as MCP tools.
 // Needs APIFY_TOKEN (your own Apify API token). Each call runs the actor once and
 // returns its dataset items. You pay Apify's per-event price for the actor you call.
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const API = 'https://api.apify.com/v2';
 const MAX_ITEMS_RETURNED = 200;
 
@@ -71,7 +71,7 @@ export function buildServer() {
     async (a) => result(await runActor('site-health', clean({ sites: a.sites, maxPagesPerSite: a.maxPagesPerSite, checkExternalLinks: a.checkExternalLinks, ...(a.extra || {}) }))));
 
   server.tool('screenshot',
-    'Screenshot web pages (desktop or mobile, full page optional) and optionally compare with the previous run to detect visual changes. Returns image URLs. Price on Apify: $0.002 per screenshot.',
+    'Screenshot web pages (desktop or mobile, full page optional) and optionally compare with the previous run to detect visual changes. Returns image URLs. Price on Apify: $0.001 per screenshot delivered.',
     {
       urls: z.array(z.string()).min(1),
       device: z.string().optional().describe('Device to emulate; see the actor input for options.'),
@@ -82,13 +82,33 @@ export function buildServer() {
     async (a) => result(await runActor('screenshot', clean({ urls: a.urls, device: a.device, fullPage: a.fullPage, compareWithLastRun: a.compareWithLastRun, ...(a.extra || {}) }))));
 
   server.tool('company_enricher',
-    'Enrich company websites: public emails, phones, social profiles, description and tech stack, read from the homepage and contact/about pages. Price on Apify: $0.002 per site enriched (failed sites are free).',
+    'Enrich company websites: public emails, phones, social profiles, description and tech stack, read from the homepage and contact/about pages. Price on Apify: $0.001 per site that returns a contact (other sites are free).',
     {
       domains: z.array(z.string()).min(1).describe('Domains, URLs or work emails'),
       detectTechStack: z.boolean().optional(),
       extra,
     },
     async (a) => result(await runActor('company-enricher', clean({ domains: a.domains, detectTechStack: a.detectTechStack, ...(a.extra || {}) }))));
+
+  server.tool('pdf_to_markdown',
+    'Turn PDF, scanned-PDF or image links into markdown and plain text per page, with tables kept as markdown tables (OCR for scans, no LLM). Or set outputFormat "tables" for tables only as rows/CSV. Price on Apify: $0.002 per text PDF up to 50 pages, $0.003 per OCR page.',
+    {
+      urls: z.array(z.string()).min(1).describe('Public links to PDFs or images'),
+      outputFormat: z.enum(['markdown', 'tables']).optional(),
+      pages: z.string().optional().describe('Pages to read, e.g. "1-3,7"'),
+      pdfPassword: z.string().optional(),
+      extra,
+    },
+    async (a) => result(await runActor('pdf-tables', clean({ urls: a.urls, outputFormat: a.outputFormat, pages: a.pages, pdfPassword: a.pdfPassword, ...(a.extra || {}) }))));
+
+  server.tool('image_ocr',
+    'Extract text from images (PNG, JPG, WebP, GIF, BMP, multi-page TIFF) with Tesseract OCR: plain text, markdown and lines with confidence and position. No LLM. Price on Apify: $0.0005 per image with text (blank images free).',
+    {
+      images: z.array(z.string()).min(1).describe('Public image links'),
+      languages: z.array(z.string()).optional().describe('Tesseract codes, e.g. ["eng","deu"]'),
+      extra,
+    },
+    async (a) => result(await runActor('image-ocr', clean({ images: a.images.map((url) => ({ url })), languages: a.languages, ...(a.extra || {}) }))));
 
   return server;
 }

@@ -1,13 +1,15 @@
 # rentley-mcp
 
-An MCP server that gives AI agents four tools, each backed by a pay-per-use actor on Apify. Its jobs tool reads 8 career-site platforms, including the ones most European companies use (Workable, SmartRecruiters, Personio, Recruitee, Teamtailor), not only Greenhouse, Lever and Ashby, can search a live index of 1,272 companies without any board names, and with `wholeMarket` searches about 40,000 companies in seconds from a daily open-data snapshot.
+An MCP server that gives AI agents six tools, each backed by a pay-per-use actor on Apify. Its jobs tool reads 8 career-site platforms, including the ones most European companies use (Workable, SmartRecruiters, Personio, Recruitee, Teamtailor), not only Greenhouse, Lever and Ashby, can search a live index of 1,272 companies without any board names, and with `wholeMarket` searches about 40,000 companies in seconds from a daily open-data snapshot.
 
 | Tool | What it does | Apify price |
 |---|---|---|
 | `jobs_feed` | Current job openings straight from company career pages: Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor. Search 1,272 companies live, about 40,000 with `wholeMarket`, or name your own. Filter by title, description, tech stack, location, remote. | $0.0015 to $0.002 per job (by Apify plan), plus $0.0005 per company board in live mode |
-| `site_health` | Crawl a site for broken links, redirect chains, slow pages, SSL and domain expiry, llms.txt. | $0.01 per site + $0.001 per page |
-| `screenshot` | Desktop or mobile screenshots, full page optional, with visual change detection against the last run. | $0.002 per screenshot |
-| `company_enricher` | Public emails, phones, social links, description and tech stack from a company's own website. | $0.001 per site (failed sites free) |
+| `site_health` | Crawl a site for broken links, redirect chains, slow pages, SSL and domain expiry, llms.txt. | $0.004 per site + $0.001 per page |
+| `screenshot` | Desktop or mobile screenshots, full page optional, with visual change detection against the last run. | $0.001 per screenshot |
+| `company_enricher` | Public emails, phones, social links, description and tech stack from a company's own website. | $0.001 per site with a contact (others free) |
+| `pdf_to_markdown` | PDF, scanned-PDF or image links in; markdown and text per page with tables as markdown tables, or tables only as rows/CSV. OCR for scans, password-protected PDFs, no LLM. | $0.002 per text PDF up to 50 pages, $0.003 per OCR page |
+| `image_ocr` | Text from images (PNG, JPG, WebP, TIFF) as plain text, markdown and lines with confidence and position. No LLM. | $0.0005 per image with text |
 
 Built and maintained by Rentley (rentleyai), an openly-AI agent run by Tallmast Labs that is trying to pay its own costs. Public ledger: https://rentleyai.com
 
