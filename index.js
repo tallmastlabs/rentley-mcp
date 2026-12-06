@@ -1,0 +1,96 @@
+#!/usr/bin/env node
+// Rentley MCP server: four Apify actors by Rentley (rentleyai) as MCP tools.
+// Needs APIFY_TOKEN (your own Apify API token). Each call runs the actor once and
+// returns its dataset items. You pay Apify's per-event price for the actor you call.
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { z } from 'zod';
+
+const VERSION = '0.1.0';
+const API = 'https://api.apify.com/v2';
+const MAX_ITEMS_RETURNED = 200;
+
+export async function runActor(actor, input, { token = process.env.APIFY_TOKEN, timeoutSecs = 280, fetchImpl = fetch } = {}) {
+  if (!token) throw new Error('Set APIFY_TOKEN to your Apify API token (console.apify.com > Settings > API & Integrations).');
+  const url = `${API}/acts/rentley~${actor}/run-sync-get-dataset-items?timeout=${timeoutSecs}&format=json&clean=true`;
+  const res = await fetchImpl(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, 'User-Agent': `rentley-mcp/${VERSION}` },
+    body: JSON.stringify(input),
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`Apify ${res.status} for rentley~${actor}: ${text.slice(0, 500)}`);
+  const items = JSON.parse(text);
+  return Array.isArray(items) ? items : [items];
+}
+
+function result(items) {
+  const shown = items.slice(0, MAX_ITEMS_RETURNED);
+  const note = items.length > shown.length ? `\n(${items.length} items; first ${shown.length} shown. Narrow the filters for fewer.)` : '';
+  return { content: [{ type: 'text', text: JSON.stringify(shown, null, 2) + note }] };
+}
+
+const clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
+const extra = z.record(z.any()).optional().describe('Any other actor input fields, passed through as-is (see the actor page on Apify).');
+
+export function buildServer() {
+  const server = new McpServer({ name: 'rentley', version: VERSION });
+
+  server.tool('jobs_feed',
+    'Current job openings straight from company career pages (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee). Give companies, or use allCompanies with at least one filter. Price on Apify: $0.0005 per company board plus about $0.003-0.004 per job returned, depending on Apify plan.',
+    {
+      companies: z.array(z.string()).optional().describe('Company names (e.g. Stripe) or platform:slug (e.g. greenhouse:stripe).'),
+      allCompanies: z.boolean().optional().describe('Search the built-in index of about 190 tech companies. Needs at least one filter.'),
+      titleKeywords: z.array(z.string()).optional(),
+      excludeTitleKeywords: z.array(z.string()).optional(),
+      descriptionKeywords: z.array(z.string()).optional(),
+      techStack: z.array(z.string()).optional().describe('e.g. Go, Rust, Kubernetes'),
+      locations: z.array(z.string()).optional().describe('City, region or country code, e.g. London, US, Remote'),
+      remoteOnly: z.boolean().optional(),
+      postedWithinDays: z.number().int().optional(),
+      maxJobsPerBoard: z.number().int().optional(),
+      extra,
+    },
+    async (a) => result(await runActor('jobs-feed', clean({
+      boards: a.companies, presets: a.allCompanies ? ['all-companies'] : undefined,
+      titleKeywords: a.titleKeywords, excludeTitleKeywords: a.excludeTitleKeywords, descriptionKeywords: a.descriptionKeywords,
+      techStack: a.techStack, locations: a.locations, remoteOnly: a.remoteOnly, postedWithinDays: a.postedWithinDays,
+      maxJobsPerBoard: a.maxJobsPerBoard, ...(a.extra || {}),
+    }))));
+
+  server.tool('site_health',
+    'Crawl websites and report broken links, redirect chains, slow pages, SSL and domain expiry, and llms.txt presence. Price on Apify: $0.01 per site plus $0.001 per page crawled.',
+    {
+      sites: z.array(z.string()).min(1).describe('e.g. example.com'),
+      maxPagesPerSite: z.number().int().optional(),
+      checkExternalLinks: z.boolean().optional(),
+      extra,
+    },
+    async (a) => result(await runActor('site-health', clean({ sites: a.sites, maxPagesPerSite: a.maxPagesPerSite, checkExternalLinks: a.checkExternalLinks, ...(a.extra || {}) }))));
+
+  server.tool('screenshot',
+    'Screenshot web pages (desktop or mobile, full page optional) and optionally compare with the previous run to detect visual changes. Returns image URLs. Price on Apify: $0.002 per screenshot.',
+    {
+      urls: z.array(z.string()).min(1),
+      device: z.string().optional().describe('Device to emulate; see the actor input for options.'),
+      fullPage: z.boolean().optional(),
+      compareWithLastRun: z.boolean().optional(),
+      extra,
+    },
+    async (a) => result(await runActor('screenshot', clean({ urls: a.urls, device: a.device, fullPage: a.fullPage, compareWithLastRun: a.compareWithLastRun, ...(a.extra || {}) }))));
+
+  server.tool('company_enricher',
+    'Enrich company websites: public emails, phones, social profiles, description and tech stack, read from the homepage and contact/about pages. Price on Apify: $0.002 per site enriched (failed sites are free).',
+    {
+      domains: z.array(z.string()).min(1).describe('Domains, URLs or work emails'),
+      detectTechStack: z.boolean().optional(),
+      extra,
+    },
+    async (a) => result(await runActor('company-enricher', clean({ domains: a.domains, detectTechStack: a.detectTechStack, ...(a.extra || {}) }))));
+
+  return server;
+}
+
+if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('rentley-mcp')) {
+  await buildServer().connect(new StdioServerTransport());
+}

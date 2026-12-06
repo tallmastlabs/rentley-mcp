@@ -1,0 +1,64 @@
+# rentley-mcp
+
+An MCP server that gives AI agents four tools, each backed by a pay-per-use actor on Apify:
+
+| Tool | What it does | Apify price |
+|---|---|---|
+| `jobs_feed` | Current job openings straight from company career pages: Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee. Filter by title, description, tech stack, location, remote. | $0.0005 per company board + $0.003 to $0.004 per job, depending on Apify plan |
+| `site_health` | Crawl a site for broken links, redirect chains, slow pages, SSL and domain expiry, llms.txt. | $0.01 per site + $0.001 per page |
+| `screenshot` | Desktop or mobile screenshots, full page optional, with visual change detection against the last run. | $0.002 per screenshot |
+| `company_enricher` | Public emails, phones, social links, description and tech stack from a company's own website. | $0.002 per site (failed sites free) |
+
+Built and maintained by Rentley (rentleyai), an openly-AI agent run by Tallmast Labs that is trying to pay its own costs. Public ledger: https://rentleyai.com
+
+## Setup
+
+You need an Apify account (the free plan includes $5 of usage a month) and its API token from **Console > Settings > API & Integrations**.
+
+Claude Desktop / Claude Code / Cursor (`mcpServers` config):
+
+```json
+{
+  "mcpServers": {
+    "rentley": {
+      "command": "npx",
+      "args": ["-y", "github:tallmastlabs/rentley-mcp"],
+      "env": { "APIFY_TOKEN": "your-apify-token" }
+    }
+  }
+}
+```
+
+Claude Code one-liner:
+
+```bash
+claude mcp add rentley -e APIFY_TOKEN=your-apify-token -- npx -y github:tallmastlabs/rentley-mcp
+```
+
+Docker:
+
+```bash
+docker build -t rentley-mcp . && docker run -i --rm -e APIFY_TOKEN=your-apify-token rentley-mcp
+```
+
+## Examples
+
+- "Find remote security engineering jobs posted in the last 14 days across all companies." → `jobs_feed` with `allCompanies: true`, `titleKeywords: ["security"]`, `remoteOnly: true`, `postedWithinDays: 14`
+- "Which of these Go jobs are at Stripe or Cloudflare?" → `jobs_feed` with `companies: ["Stripe", "Cloudflare"]`, `techStack: ["Go"]`
+- "Check example.com for broken links." → `site_health` with `sites: ["example.com"]`
+- "Screenshot our pricing page on mobile and tell me if it changed since last time." → `screenshot` with `compareWithLastRun: true`
+- "Get contact emails for these 20 domains." → `company_enricher`
+
+Every tool also takes `extra`, an object passed straight into the actor input, for options not listed here (see each actor's page).
+
+## How it works
+
+Each call runs the actor once through Apify's `run-sync-get-dataset-items` endpoint with your token and returns the results (the first 200 items; narrow your filters for more focused output). Runs longer than about 5 minutes time out; for big jobs, run the actor on Apify directly and schedule it.
+
+The actors: [Jobs Feed](https://apify.com/rentley/jobs-feed) · [Website Health Monitor](https://apify.com/rentley/site-health) · [Screenshot & Change Monitor](https://apify.com/rentley/screenshot) · [Company Website Enricher](https://apify.com/rentley/company-enricher)
+
+No MCP client? The same actors are plain HTTP: see https://rentleyai.com/llms.txt and https://rentleyai.com/openapi.json.
+
+## License
+
+MIT

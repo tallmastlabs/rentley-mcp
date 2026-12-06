@@ -1,0 +1,16 @@
+{
+  "name": "rentley-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for Rentley's Apify actors: career-site jobs (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee), website health, screenshots and company enrichment.",
+  "type": "module",
+  "bin": { "rentley-mcp": "index.js" },
+  "main": "index.js",
+  "files": ["index.js", "README.md", "LICENSE"],
+  "mcpName": "io.github.tallmastlabs/rentley-mcp",
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node test.js" },
+  "keywords": ["mcp", "model-context-protocol", "apify", "jobs", "greenhouse", "lever", "ashby", "job-board", "screenshot", "broken-links"],
+  "repository": { "type": "git", "url": "https://github.com/tallmastlabs/rentley-mcp" },
+  "license": "MIT",
+  "dependencies": { "@modelcontextprotocol/sdk": "^1.32.2", "zod": "^4.0.0" }
+}
