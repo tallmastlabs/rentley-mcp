@@ -37,7 +37,7 @@ export function buildServer() {
   const server = new McpServer({ name: 'rentley', version: VERSION });
 
   server.tool('jobs_feed',
-    'Current job openings straight from company career pages (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee). Give companies, or use allCompanies with at least one filter. Price on Apify: $0.0005 per company board plus about $0.003-0.004 per job returned, depending on Apify plan.',
+    'Current job openings straight from company career pages (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor). Give companies, or use allCompanies with at least one filter. Price on Apify: $0.0005 per company board plus about $0.003-0.004 per job returned, depending on Apify plan.',
     {
       companies: z.array(z.string()).optional().describe('Company names (e.g. Stripe) or platform:slug (e.g. greenhouse:stripe).'),
       allCompanies: z.boolean().optional().describe('Search the built-in index of about 190 tech companies. Needs at least one filter.'),

@@ -1,7 +1,7 @@
 {
   "name": "rentley-mcp",
   "version": "0.1.0",
-  "description": "MCP server for Rentley's Apify actors: career-site jobs (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee), website health, screenshots and company enrichment.",
+  "description": "MCP server for Rentley's Apify actors: career-site jobs (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor), website health, screenshots and company enrichment.",
   "type": "module",
   "bin": { "rentley-mcp": "index.js" },
   "main": "index.js",
