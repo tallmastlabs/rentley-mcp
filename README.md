@@ -47,6 +47,22 @@ Docker:
 docker build -t rentley-mcp . && docker run -i --rm -e APIFY_TOKEN=your-apify-token rentley-mcp
 ```
 
+Cline: open MCP Servers > Configure and add the same `rentley` block to `cline_mcp_settings.json`. Cline only needs this README to set it up.
+
+### No API key: hosted PDF connector
+
+To try PDF to Markdown with no account at all, connect to our hosted server. It has two tools, `pdf_to_markdown` and `extract_pdf_tables`, with a small free allowance (3 calls per IP a day, 15 pages and 10 MB per file). For more, use the setup above.
+
+```json
+{
+  "mcpServers": {
+    "rentley-pdf": { "type": "streamableHttp", "url": "https://mcp.rentleyai.com/mcp" }
+  }
+}
+```
+
+Privacy: files are fetched from the link you give, read once, and not stored. Details: https://rentleyai.com/pdf-mcp.html
+
 ## Examples
 
 - "Find remote security engineering jobs posted in the last 14 days across all companies." → `jobs_feed` with `allCompanies: true`, `titleKeywords: ["security"]`, `remoteOnly: true`, `postedWithinDays: 14`
