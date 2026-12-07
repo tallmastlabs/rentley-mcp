@@ -6,7 +6,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 const API = 'https://api.apify.com/v2';
 const MAX_ITEMS_RETURNED = 200;
 
@@ -109,6 +109,35 @@ export function buildServer() {
       extra,
     },
     async (a) => result(await runActor('company-enricher', clean({ domains: a.domains, detectTechStack: a.detectTechStack, ...(a.extra || {}) }))));
+
+  server.tool('dedupe_rows',
+    'Merge and deduplicate rows: Apify datasets, public CSV/JSON file links and/or inline rows in, one merged table out with duplicates removed by chosen fields (case, spaces and URL tracking ignored), optional filters, column pick/rename, flattening, and onlyNew (rows never seen in earlier runs). Price on Apify: $0.0001 per row kept ($0.10 per 1,000); duplicates and filtered rows free.',
+    {
+      items: z.array(z.record(z.any())).optional().describe('Rows passed inline'),
+      fileUrls: z.array(z.string()).optional().describe('Public CSV, JSON or JSON Lines links'),
+      datasetIds: z.array(z.string()).optional().describe('Apify dataset IDs to merge'),
+      dedupeFields: z.array(z.string()).optional().describe('Fields that make a row unique, e.g. ["email"]; "a|b" takes whichever column a row has. Empty = whole row.'),
+      normalizeUrls: z.boolean().optional(),
+      onlyNew: z.boolean().optional().describe('Only rows not seen in earlier runs with the same stateName'),
+      stateName: z.string().optional(),
+      filters: z.array(z.object({ field: z.string(), op: z.string(), value: z.any().optional() })).optional().describe('ops: eq, neq, contains, notContains, in, gt, gte, lt, lte, exists, notExists, regex, after, before'),
+      fields: z.array(z.string()).optional(),
+      flatten: z.boolean().optional(),
+      maxRows: z.number().int().optional(),
+      extra,
+    },
+    async (a) => result(await runActor('dataset-merge', clean({ items: a.items, fileUrls: a.fileUrls, datasetIds: a.datasetIds, dedupeFields: a.dedupeFields, normalizeUrls: a.normalizeUrls, onlyNew: a.onlyNew, stateName: a.stateName, filters: a.filters, fields: a.fields, flatten: a.flatten, maxRows: a.maxRows, ...(a.extra || {}) }))));
+
+  server.tool('download_files',
+    'Download files or images from links into storage with signed shareable URLs, or bundle them in one ZIP (zip: true; the ZIP link is in the run SUMMARY, files are listed here). Each result has status, fileName, fileUrl, contentType, bytes and sha256; identical files are stored once. Price on Apify: $0.0005 per file downloaded, + $0.002 per full 10 MB beyond a file\'s first 10 MB; failures free.',
+    {
+      urls: z.array(z.string()).min(1).describe('Direct file or image links'),
+      allowedContentTypes: z.array(z.string()).optional().describe('e.g. ["image/", "application/pdf"]'),
+      maxFileSizeMb: z.number().int().optional(),
+      zip: z.boolean().optional(),
+      extra,
+    },
+    async (a) => result(await runActor('file-downloader', clean({ urls: a.urls, allowedContentTypes: a.allowedContentTypes, maxFileSizeMb: a.maxFileSizeMb, zip: a.zip, ...(a.extra || {}) }))));
 
   return server;
 }

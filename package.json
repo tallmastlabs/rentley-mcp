@@ -1,6 +1,6 @@
 {
   "name": "rentley-mcp",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "PDF to Markdown with OCR for scanned PDFs, tables kept as Markdown tables, plus image OCR, career-site jobs, website health, screenshots and company enrichment: an MCP server for Rentley's Apify actors.",
   "type": "module",
   "bin": {

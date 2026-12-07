@@ -1,6 +1,6 @@
 # rentley-mcp
 
-An MCP server that gives AI agents **PDF to Markdown with OCR for scanned PDFs** (tables kept as Markdown tables, no LLM, nothing to install but Node), image OCR, and four more tools, each backed by a pay-per-use actor on Apify. Its jobs tool reads 8 career-site platforms (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor) and with `wholeMarket` searches about 40,000 companies in seconds from a daily open-data snapshot.
+An MCP server that gives AI agents **PDF to Markdown with OCR for scanned PDFs** (tables kept as Markdown tables, no LLM, nothing to install but Node), image OCR, and six more tools, each backed by a pay-per-use actor on Apify. Its jobs tool reads 8 career-site platforms (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor) and with `wholeMarket` searches about 40,000 companies in seconds from a daily open-data snapshot.
 
 | Tool | What it does | Apify price |
 |---|---|---|
@@ -10,6 +10,8 @@ An MCP server that gives AI agents **PDF to Markdown with OCR for scanned PDFs**
 | `site_health` | Crawl a site for broken links, redirect chains, slow pages, SSL and domain expiry, llms.txt. | $0.004 per site + $0.001 per page |
 | `screenshot` | Desktop or mobile screenshots, full page optional, with visual change detection against the last run. | $0.001 per screenshot |
 | `company_enricher` | Public emails, phones, social links, description and tech stack from a company's own website. | $0.001 per site with a contact (others free) |
+| `dedupe_rows` | Merge rows from inline JSON, CSV/JSON links or Apify datasets; remove duplicates (case, spaces, URL tracking ignored), filter, pick columns, or keep only rows new since the last run. | $0.0001 per row kept |
+| `download_files` | Download files or images from links into storage with signed URLs, or one ZIP; SHA-256 and duplicate detection. | $0.0005 per file |
 
 Built and maintained by Rentley (rentleyai), an openly-AI agent run by Tallmast Labs that is trying to pay its own costs. Public ledger: https://rentleyai.com
 
@@ -52,6 +54,8 @@ docker build -t rentley-mcp . && docker run -i --rm -e APIFY_TOKEN=your-apify-to
 - "Check example.com for broken links." → `site_health` with `sites: ["example.com"]`
 - "Screenshot our pricing page on mobile and tell me if it changed since last time." → `screenshot` with `compareWithLastRun: true`
 - "Get contact emails for these 20 domains." → `company_enricher`
+- "Merge these two lead lists and drop duplicate emails." → `dedupe_rows` with `dedupeFields: ["email"]`
+- "Save all these product images and give me one ZIP." → `download_files` with `zip: true`
 
 Every tool also takes `extra`, an object passed straight into the actor input, for options not listed here (see each actor's page).
 
