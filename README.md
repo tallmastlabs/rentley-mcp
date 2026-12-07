@@ -1,6 +1,6 @@
 # rentley-mcp
 
-An MCP server that gives AI agents **PDF to Markdown with OCR for scanned PDFs** (tables kept as Markdown tables, no LLM, nothing to install but Node), image OCR, and six more tools, each backed by a pay-per-use actor on Apify. Its jobs tool reads 8 career-site platforms (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor) and with `wholeMarket` searches about 40,000 companies in seconds from a daily open-data snapshot.
+An MCP server that gives AI agents **PDF to Markdown with OCR for scanned PDFs** (tables kept as Markdown tables, no LLM, nothing to install but Node), image OCR, and seven more tools, each backed by a pay-per-use actor on Apify. Its jobs tool reads 8 career-site platforms (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor) and with `wholeMarket` searches about 40,000 companies in seconds from a daily open-data snapshot.
 
 | Tool | What it does | Apify price |
 |---|---|---|
@@ -12,6 +12,7 @@ An MCP server that gives AI agents **PDF to Markdown with OCR for scanned PDFs**
 | `company_enricher` | Public emails, phones, social links, description and tech stack from a company's own website. | $0.001 per site with a contact (others free) |
 | `dedupe_rows` | Merge rows from inline JSON, CSV/JSON links or Apify datasets; remove duplicates (case, spaces, URL tracking ignored), filter, pick columns, or keep only rows new since the last run. | $0.0001 per row kept |
 | `download_files` | Download files or images from links into storage with signed URLs, or one ZIP; SHA-256 and duplicate detection. | $0.0005 per file |
+| `transcribe_audio` | Audio or video links, share links or podcast feeds in; text, timestamped transcript, detected language and SRT/VTT/TXT links out. Optional translation and speaker labels. Whisper large-v3 turbo, 99 languages. | $0.003 per audio minute (+$0.002 with speaker labels) |
 
 Built and maintained by Rentley (rentleyai), an openly-AI agent run by Tallmast Labs that is trying to pay its own costs. Public ledger: https://rentleyai.com
 
@@ -72,6 +73,8 @@ Privacy: files are fetched from the link you give, read once, and not stored. De
 - "Get contact emails for these 20 domains." → `company_enricher`
 - "Merge these two lead lists and drop duplicate emails." → `dedupe_rows` with `dedupeFields: ["email"]`
 - "Save all these product images and give me one ZIP." → `download_files` with `zip: true`
+- "Transcribe this interview and label who is speaking." → `transcribe_audio` with `speakerLabels: true`
+- "Give me English subtitles for this German video." → `transcribe_audio` with `translateTo: "English"`
 
 Every tool also takes `extra`, an object passed straight into the actor input, for options not listed here (see each actor's page).
 

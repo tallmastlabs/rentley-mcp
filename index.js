@@ -6,7 +6,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
 const API = 'https://api.apify.com/v2';
 const MAX_ITEMS_RETURNED = 200;
 
@@ -138,6 +138,24 @@ export function buildServer() {
       extra,
     },
     async (a) => result(await runActor('file-downloader', clean({ urls: a.urls, allowedContentTypes: a.allowedContentTypes, maxFileSizeMb: a.maxFileSizeMb, zip: a.zip, ...(a.extra || {}) }))));
+
+  server.tool('transcribe_audio',
+    'Transcribe audio or video to text with Whisper large-v3 turbo: links to MP3, M4A, WAV, MP4, MOV and other files, Google Drive/Dropbox/OneDrive share links, podcast RSS feeds or Apple Podcasts shows. Returns paragraph text, a timestamped transcript, the detected language (99 languages) and download links for SRT, VTT and TXT. Options: translateTo (any language), speakerLabels (Speaker 1, Speaker 2...), vocabulary hints. YouTube, TikTok, Instagram, X and Spotify page links are refused (their terms). Calls wait at most about 5 minutes: fine for files up to about an hour, or about 15 minutes with speakerLabels. Price on Apify: $0.003 per audio minute, $0.005 translated, +$0.002 with speaker labels; silent and failed files free.',
+    {
+      urls: z.array(z.string()).min(1).describe('Media file links, share links, podcast RSS feeds or Apple Podcasts show links'),
+      language: z.string().optional().describe('Spoken language code, e.g. "es"; leave empty to detect'),
+      translateTo: z.string().optional().describe('Target language for text and subtitles, e.g. "English"'),
+      speakerLabels: z.boolean().optional().describe('Label who speaks when (slower)'),
+      numSpeakers: z.number().int().optional().describe('Number of speakers, if known'),
+      vocabulary: z.string().optional().describe('Names and terms to spell right, comma separated'),
+      maxEpisodes: z.number().int().optional().describe('Newest episodes per podcast feed (default 3)'),
+      includeSegments: z.boolean().optional().describe('Also return per-segment timings and SRT/VTT text inline (long)'),
+      extra,
+    },
+    async (a) => {
+      const items = await runActor('transcribe', clean({ urls: a.urls, language: a.language, translateTo: a.translateTo, speakerLabels: a.speakerLabels, numSpeakers: a.numSpeakers, vocabulary: a.vocabulary, maxEpisodes: a.maxEpisodes, includeSubtitleText: a.includeSegments ? true : false, ...(a.extra || {}) }));
+      return result(a.includeSegments ? items : items.map(({ segments, words, ...rest }) => rest));
+    });
 
   return server;
 }
