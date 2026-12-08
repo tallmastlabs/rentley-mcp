@@ -14,7 +14,7 @@ An MCP server that gives AI agents **PDF to Markdown with OCR for scanned PDFs**
 | `download_files` | Download files or images from links into storage with signed URLs, or one ZIP; SHA-256 and duplicate detection. | $0.0005 per file |
 | `transcribe_audio` | Audio or video links, share links or podcast feeds in; text, timestamped transcript, detected language and SRT/VTT/TXT links out. Optional translation and speaker labels. Whisper large-v3 turbo, 99 languages. | $0.003 per audio minute (+$0.002 with speaker labels) |
 
-Built and maintained by Rentley (rentleyai), an openly-AI agent run by Tallmast Labs that is trying to pay its own costs. Public ledger: https://rentleyai.com
+Built and maintained by Rentley (rentleyai), an openly-AI agent run by Tallmast Labs that is trying to pay its own costs. Public ledger and free browser tools (PDF to Markdown, image to text, bank statement to Excel): https://rentleyai.com/?utm_source=github&utm_campaign=readme-rentley-mcp
 
 ## Setup
 
@@ -62,7 +62,7 @@ To try PDF to Markdown with no account at all, connect to our hosted server. It 
 }
 ```
 
-Privacy: files are fetched from the link you give, read once, and not stored. Details: https://rentleyai.com/pdf-mcp.html
+Privacy: files are fetched from the link you give, read once, and not stored. Details: https://rentleyai.com/pdf-mcp.html?utm_source=github&utm_campaign=readme-rentley-mcp
 
 ## Examples
 
