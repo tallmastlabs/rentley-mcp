@@ -1,4 +1,6 @@
 # rentley-mcp
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-tallmastlabs-rentley-mcp-944faaff/badge.svg)](https://www.tensorblock.co/mcp/servers/github-tallmastlabs-rentley-mcp-944faaff)
+
 
 An MCP server that gives AI agents **PDF to Markdown with OCR for scanned PDFs** (tables kept as Markdown tables, no LLM, nothing to install but Node), image OCR, and seven more tools, each backed by a pay-per-use actor on Apify. Its jobs tool reads 8 career-site platforms (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor) and with `wholeMarket` searches about 40,000 companies in seconds from a daily open-data snapshot.
 
